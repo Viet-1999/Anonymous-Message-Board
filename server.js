@@ -14,11 +14,11 @@ const runner = require("./test-runner");
 const app = express();
 
 app.use(
-  helmet()
-    .frameguard({ action: "sameorigin" })
-    .dnsPrefetchControl({ allow: false })
-    .referrerPolicy({ policy: "same-origin" })
-    .contentSecurityPolicy({
+  helmet({
+    frameguard: { action: "sameorigin" },
+    dnsPrefetchControl: { allow: false },
+    referrerPolicy: { policy: "same-origin" },
+    contentSecurityPolicy: {
       directives: {
         defaultSrc: ["'self'"],
         scriptSrc: [
@@ -28,7 +28,8 @@ app.use(
           "https://code.jquery.com",
         ],
       },
-    }),
+    },
+  }),
 );
 
 app.use("/public", express.static(process.cwd() + "/public"));
