@@ -9,7 +9,7 @@ suite("Functional Tests", function () {
   const board = "testboard";
   const threadText = "test thread";
   const threadDeletePassword = "delete_thread_password";
-  const replyCarrierText = "reply carrier thread " + Date.now();
+  const replyCarrierText = "reply carrier thread";
   const replyCarrierPassword = "reply_carrier_password";
   const replyText = "test reply";
   const replyDeletePassword = "delete_reply_password";
@@ -17,33 +17,6 @@ suite("Functional Tests", function () {
   let threadIdDelete;
   let threadIdReply;
   let replyId;
-
-  suiteSetup(function (done) {
-    chai
-      .request(server)
-      .post("/api/threads/" + board)
-      .send({
-        text: replyCarrierText,
-        delete_password: replyCarrierPassword,
-      })
-      .end(function (err, res) {
-        assert.ifError(err);
-        assert.equal(res.status, 200);
-        chai
-          .request(server)
-          .get("/api/threads/" + board)
-          .end(function (err2, res2) {
-            assert.ifError(err2);
-            assert.equal(res2.status, 200);
-            const carrier = res2.body.find(function (t) {
-              return t.text === replyCarrierText;
-            });
-            assert.isOk(carrier);
-            threadIdReply = carrier._id;
-            done();
-          });
-      });
-  });
 
   test("Creating a new thread: POST request to /api/threads/{board}", function (done) {
     chai
@@ -56,7 +29,18 @@ suite("Functional Tests", function () {
       .end(function (err, res) {
         assert.ifError(err);
         assert.equal(res.status, 200);
-        done();
+        chai
+          .request(server)
+          .post("/api/threads/" + board)
+          .send({
+            text: replyCarrierText,
+            delete_password: replyCarrierPassword,
+          })
+          .end(function (err2, res2) {
+            assert.ifError(err2);
+            assert.equal(res2.status, 200);
+            done();
+          });
       });
   });
 
@@ -72,7 +56,11 @@ suite("Functional Tests", function () {
         const thread = res.body.find(function (t) {
           return t.text === threadText;
         });
-        assert.exists(thread);
+        const carrier = res.body.find(function (t) {
+          return t.text === replyCarrierText;
+        });
+        assert.isOk(thread);
+        assert.isOk(carrier);
         assert.property(thread, "_id");
         assert.property(thread, "text");
         assert.property(thread, "created_on");
@@ -84,6 +72,7 @@ suite("Functional Tests", function () {
         assert.isArray(thread.replies);
         assert.isAtMost(thread.replies.length, 3);
         threadIdDelete = thread._id;
+        threadIdReply = carrier._id;
         done();
       });
   });
