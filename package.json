@@ -14,10 +14,10 @@
     "dotenv": "^8.6.0",
     "express": "^4.14.0",
     "helmet": "^3.1.0",
-    "mocha": "^3.2.0",
-    "engines": {
-      "node": "20.x"
-    }
+    "mocha": "^3.2.0"
+  },
+  "engines": {
+    "node": "20.x"
   },
   "repository": {
     "type": "git",
